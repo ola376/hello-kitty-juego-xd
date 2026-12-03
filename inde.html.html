@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Hello Kitty Run</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    background: #fce4ec;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    font-family: 'Press Start 2P', monospace;
+  }
+
+  #game {
+    width: 900px;
+    height: 300px;
+    background: #ffd1dc; /* Fondo rosa claro */
+    position: relative;
+    overflow: hidden;
+    border: 4px solid #c2185b;
+    border-radius: 12px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+  }
+
+  /* Suelo */
+  #ground {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 3px;
+    background: #6a1b3d;
+  }
+
+  /* Detalles del suelo (puntitos) */
+  #ground-details {
+    position: absolute;
+    bottom: 0;
+    width: 200%;
+    height: 40px;
+    background-image: radial-gradient(#c2185b 2px, transparent 2px);
+    background-size: 20px 20px;
+    opacity: 0.6;
+    animation: moveGround 1s linear infinite;
+  }
+
+  @keyframes moveGround {
+    from { transform: translateX(0); }
+    to { transform: translateX(-20px); }
+  }
+
+  /* Hello Kitty (Hecha con CSS) */
+  #kitty {
+    position: absolute;
+    bottom: 3px;
+    left: 60px;
+    width: 50px;
+    height: 45px;
+    background: #fff;
+    border: 3px solid #6a1b3d;
+    border-radius: 50% 50% 40% 40%;
+    z-index: 10;
+  }
+
+  /* Orejas */
+  #kitty::before {
+    content: "";
+    position: absolute;
+    top: -12px;
+    left: -5px;
+    width: 20px;
+    height: 20px;
+    background: #fff;
+    border: 3px solid #6a1b3d;
+    border-radius: 50% 50% 0 0;
+    transform: rotate(-15deg);
+  }
+  #kitty::after {
+    content: "";
+    position: absolute;
+    top: -12px;
+    right: -5px;
+    width: 20px;
+    height: 20px;
+    background: #fff;
+    border: 3px solid #6a1b3d;
+    border-radius: 50% 50% 0 0;
+    transform: rotate(15deg);
+  }
+
+  /* Ojos */
+  .eye {
+    position: absolute;
+    top: 12px;
+    width: 6px;
+    height: 8px;
+    background: #6a1b3d;
+    border-radius: 50%;
+  }
+  .eye.left { left: 10px; }
+  .eye.right { right: 10px; }
+
+  /* Nariz */
+  .nose {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 8px;
+    height: 6px;
+    background: #ffeb3b;
+    border: 2px solid #6a1b3d;
+    border-radius: 50%;
+  }
+
+  /* Moño (Lazo) */
+  .bow {
+    position: absolute;
+    top: -15px;
+    right: -15px;
+    width: 30px;
+    height: 20px;
+    z-index: 11;
+  }
+  .bow::before, .bow::after {
+    content: "";
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    background: #f06292;
+    border: 2px solid #6a1b3d;
+    border-radius: 50% 50% 0 50%;
+  }
+  .bow::before { left: 0; transform: rotate(45deg); }
+  .bow::after { right: 0; transform: rotate(-45deg) scaleX(-1); }
+
+  /* Cactus */
+  .cactus {
+    position: absolute;
+    bottom: 3px;
+    width: 24px;
+    height: 45px;
+    background: #f06292;
+    border: 3px solid #6a1b3d;
+    border-radius: 12px 12px 0 0;
+    z-index: 5;
+  }
+  .cactus::before {
+    content: "";
+    position: absolute;
+    top: 10px;
+    left: -12px;
+    width: 12px;
+    height: 18px;
+    background: #f06292;
+    border: 3px solid #6a1b3d;
+    border-right: none;
+    border-radius: 6px 0 0 6px;
+  }
+  .cactus::after {
+    content: "";
+    position: absolute;
+    top: 20px;
+    right: -12px;
+    width: 12px;
+    height: 14px;
+    background: #f06292;
+    border: 3px solid #6a1b3d;
+    border-left: none;
+    border-radius: 0 6px 6px 0;
+  }
+
+  /* Puntuación */
+  #score-container {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    font-size: 16px;
+    color: #6a1b3d;
+    letter-spacing: 2px;
+    z-index: 20;
+  }
+
+  /* Game over */
+  #gameover {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 20px;
+    color: #6a1b3d;
+    text-align: center;
+    display: none;
+    z-index: 30;
+    background: rgba(255, 209, 220, 0.9);
+    padding: 20px;
+    border: 3px solid #6a1b3d;
+    border-radius: 10px;
+  }
+
+  #gameover small {
+    display: block;
+    font-size: 12px;
+    margin-top: 15px;
+    color: #c2185b;
+  }
+
+  /* Texto de inicio */
+  #start-text {
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 18px;
+    color: #6a1b3d;
+    text-align: center;
+    z-index: 20;
+    text-shadow: 2px 2px 0 #fff;
+  }
+
+  /* Nubes y Lazos flotantes */
+  .bg-item {
+    position: absolute;
+    z-index: 1;
+  }
+
+  .cloud {
+    background: #fff;
+    border: 3px solid #f48fb1;
+    border-radius: 20px;
+    height: 25px;
+    width: 60px;
+  }
+  
+  .cloud::before, .cloud::after {
+    content: "";
+    position: absolute;
+    background: #fff;
+    border: 3px solid #f48fb1;
+    border-radius: 50%;
+  }
+  .cloud::before {
+    top: -15px; left: 10px; width: 25px; height: 25px; border-bottom: none;
+  }
+  .cloud::after {
+    top: -10px; right: 10px; width: 20px; height: 20px; border-bottom: none;
+  }
+
+  .float-bow {
+    width: 35px;
+    height: 25px;
+  }
+  .float-bow::before, .float-bow::after {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    background: #f48fb1;
+    border: 3px solid #d81b60;
+    border-radius: 50% 50% 0 50%;
+  }
+  .float-bow::before { left: 0; transform: rotate(45deg); }
+  .float-bow::after { right: 0; transform: rotate(-45deg) scaleX(-1); }
+
+  .plus {
+    color: #f48fb1;
+    font-size: 24px;
+    font-weight: bold;
+  }
+
+</style>
+</head>
+<body>
+
+<div id="game">
+  <div id="score-container">
+    <span id="hi-score">HI 00000</span> <span id="score">00000</span>
+  </div>
+  
+  <div id="ground"></div>
+  <div id="ground-details"></div>
+
+  <div id="start-text">♥ PRESS SPACE TO PLAY ♥</div>
+  
+  <!-- Hello Kitty -->
+  <div id="kitty">
+    <div class="eye left"></div>
+    <div class="eye right"></div>
+    <div class="nose"></div>
+    <div class="bow"></div>
+  </div>
+
+  <div id="gameover">
+    GAME OVER
+    <small>Presiona ESPACIO para reiniciar</small>
+  </div>
+</div>
+
+<script>
+const game = document.getElementById('game');
+const kitty = document.getElementById('kitty');
+const scoreEl = document.getElementById('score');
+const hiScoreEl = document.getElementById('hi-score');
+const gameoverEl = document.getElementById('gameover');
+const startText = document.getElementById('start-text');
+
+let jumping = false;
+let velocity = 0;
+let gravity = 0.8;
+let kittyBottom = 3;
+let gameOver = false;
+let gameStarted = false;
+let score = 0;
+let hiScore = 0;
+let speed = 6;
+let obstacles = [];
+let bgItems = [];
+let spawnTimer = 0;
+let bgTimer = 0;
+let animFrame;
+let scoreInterval;
+let jumpCount = 0;
+
+// ===== SALTO =====
+function jump() {
+  if (gameOver) {
+    resetGame();
+    return;
+  }
+  if (!gameStarted) {
+    startGame();
+    return;
+  }
+  if (!jumping) {
+    jumping = true;
+    velocity = 13;
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' || e.code === 'ArrowUp') {
+    e.preventDefault();
+    jump();
+  }
+});
+
+document.addEventListener('touchstart', () => {
+  jump();
+});
+
+// ===== CREAR CACTUS =====
+function createCactus() {
+  const cactus = document.createElement('div');
+  cactus.classList.add('cactus');
+  const height = 35 + Math.random() * 20;
+  cactus.style.height = height + 'px';
+  cactus.style.left = game.clientWidth + 'px';
+  game.appendChild(cactus);
+  obstacles.push(cactus);
+}
+
+// ===== CREAR ELEMENTO DE FONDO (Nubes/Lazos/Estrellas) =====
+function createBgItem() {
+  const type = Math.random();
+  const item = document.createElement('div');
+  item.classList.add('bg-item');
+  
+  if (type < 0.4) {
+    item.classList.add('cloud');
+    item.style.width = (50 + Math.random() * 30) + 'px';
+  } else if (type < 0.7) {
+    item.classList.add('float-bow');
+  } else {
+    item.classList.add('plus');
+    item.textContent = '+';
+  }
+
+  item.style.left = game.clientWidth + 'px';
+  item.style.top = (20 + Math.random() * 150) + 'px';
+  game.appendChild(item);
+  bgItems.push({ el: item, speed: 1 + Math.random() * 1.5 });
+}
+
+// ===== INICIAR JUEGO =====
+function startGame() {
+  gameStarted = true;
+  startText.style.display = 'none';
+  scoreInterval = setInterval(updateScore, 100);
+  update();
+}
+
+// ===== BUCLE PRINCIPAL =====
+function update() {
+  if (gameOver || !gameStarted) return;
+
+  // Física del salto
+  if (jumping) {
+    kittyBottom += velocity;
+    velocity -= gravity;
+
+    if (kittyBottom <= 3) {
+      kittyBottom = 3;
+      jumping = false;
+      velocity = 0;
+    }
+    kitty.style.bottom = kittyBottom + 'px';
+  }
+
+  // Mover obstáculos
+  for (let i = obstacles.length - 1; i >= 0; i--) {
+    const obs = obstacles[i];
+    let left = parseFloat(obs.style.left);
+    left -= speed;
+    obs.style.left = left + 'px';
+
+    // Colisión
+    const kittyRect = { left: 60, right: 60 + 50, bottom: kittyBottom, top: kittyBottom + 45 };
+    const obsRect = {
+      left: left,
+      right: left + 24, // Ancho del cactus
+      bottom: 3,
+      top: 3 + parseFloat(obs.style.height)
+    };
+
+    const collision =
+      kittyRect.right > obsRect.left &&
+      kittyRect.left < obsRect.right &&
+      kittyRect.top > obsRect.bottom &&
+      kittyRect.bottom < obsRect.top;
+
+    if (collision) {
+      endGame();
+      return;
+    }
+
+    if (left < -40) {
+      obs.remove();
+      obstacles.splice(i, 1);
+    }
+  }
+
+  // Mover fondo
+  for (let i = bgItems.length - 1; i >= 0; i--) {
+    const item = bgItems[i];
+    let left = parseFloat(item.el.style.left);
+    left -= item.speed;
+    item.el.style.left = left + 'px';
+    if (left < -100) {
+      item.el.remove();
+      bgItems.splice(i, 1);
+    }
+  }
+
+  // Generar obstáculos
+  spawnTimer++;
+  if (spawnTimer > 100 - Math.min(speed * 3, 40)) {
+    createCactus();
+    spawnTimer = 0;
+  }
+
+  // Generar fondo
+  bgTimer++;
+  if (bgTimer > 60) {
+    createBgItem();
+    bgTimer = 0;
+  }
+
+  animFrame = requestAnimationFrame(update);
+}
+
+// ===== PUNTUACIÓN =====
+function updateScore() {
+  if (gameOver) return;
+  score += 1;
+  scoreEl.textContent = String(score).padStart(5, '0');
+
+  if (score > hiScore) {
+    hiScore = score;
+    hiScoreEl.textContent = 'HI ' + String(hiScore).padStart(5, '0');
+  }
+
+  if (score % 100 === 0 && speed < 15) {
+    speed += 0.5;
+  }
+}
+
+// ===== FIN DEL JUEGO =====
+function endGame() {
+  gameOver = true;
+  gameoverEl.style.display = 'block';
+  cancelAnimationFrame(animFrame);
+  clearInterval(scoreInterval);
+}
+
+// ===== REINICIAR =====
+function resetGame() {
+  gameOver = false;
+  gameStarted = true;
+  jumping = false;
+  velocity = 0;
+  kittyBottom = 3;
+  score = 0;
+  speed = 6;
+  spawnTimer = 0;
+  bgTimer = 0;
+  kitty.style.bottom = '3px';
+  scoreEl.textContent = '00000';
+  gameoverEl.style.display = 'none';
+
+  obstacles.forEach(o => o.remove());
+  obstacles = [];
+  bgItems.forEach(b => b.el.remove());
+  bgItems = [];
+
+  cancelAnimationFrame(animFrame);
+  clearInterval(scoreInterval);
+
+  scoreInterval = setInterval(updateScore, 100);
+  update();
+}
+
+// Iniciar generación de nubes desde el principio
+for(let i=0; i<5; i++) {
+  setTimeout(createBgItem, i * 400);
+}
+setInterval(() => {
+    if(!gameStarted && !gameOver) createBgItem();
+}, 1500);
+
+</script>
+
+</body>
+</html>
